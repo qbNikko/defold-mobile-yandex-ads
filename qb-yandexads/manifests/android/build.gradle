@@ -1,0 +1,18 @@
+repositories {
+    google()
+    mavenCentral()
+    exclusiveContent {
+        forRepository {
+            maven { url 'https://ads.maven.yandex.net/' }
+        }
+        filter {
+            includeGroup 'com.yandex.android'
+            includeGroupByRegex 'com\\.yandex\\.ads(\\..*)?'
+        }
+    }
+}
+
+dependencies {
+    implementation 'com.yandex.android:mobileads:8.7.0'
+    implementation 'com.yandex.ads.mediation:mobileads-mytarget:5.51.2.3'
+}

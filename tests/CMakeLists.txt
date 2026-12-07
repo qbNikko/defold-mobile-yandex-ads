@@ -1,0 +1,33 @@
+cmake_minimum_required(VERSION 3.15)
+project(YandexAdsTests LANGUAGES CXX)
+enable_testing()
+find_package(Threads REQUIRED)
+add_executable(ads_inbox_test inbox_test.cpp)
+target_compile_features(ads_inbox_test PRIVATE cxx_std_11)
+target_link_libraries(ads_inbox_test PRIVATE Threads::Threads)
+if(MSVC)
+    target_compile_options(ads_inbox_test PRIVATE /utf-8 /UNDEBUG)
+else()
+    target_compile_options(ads_inbox_test PRIVATE -UNDEBUG)
+endif()
+set(YANDEX_IOS_FRAMEWORK_DIRECTORY "" CACHE PATH "Папка с YandexMobileAds.framework для ios-arm64")
+if(APPLE AND YANDEX_IOS_FRAMEWORK_DIRECTORY)
+    add_test(NAME ads_ios_syntax
+        COMMAND /bin/sh "${CMAKE_CURRENT_SOURCE_DIR}/check_ios.sh" "${YANDEX_IOS_FRAMEWORK_DIRECTORY}")
+endif()
+add_test(NAME ads_inbox_test COMMAND ads_inbox_test)
+find_package(Java COMPONENTS Runtime Development)
+if(Java_FOUND)
+    set(JAVA_TEST_OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/java")
+    add_custom_target(ads_java_compile ALL
+        COMMAND ${CMAKE_COMMAND} -E make_directory "${JAVA_TEST_OUTPUT}"
+        COMMAND ${Java_JAVAC_EXECUTABLE} -encoding UTF-8 -d "${JAVA_TEST_OUTPUT}"
+            "${CMAKE_CURRENT_SOURCE_DIR}/../qb-yandexads/src/java/com/defold/extension/qb/ads/AdState.java"
+            "${CMAKE_CURRENT_SOURCE_DIR}/java/com/defold/extension/qb/ads/AdStateTest.java")
+    add_test(NAME ads_java_state COMMAND ${Java_JAVA_EXECUTABLE} -cp "${JAVA_TEST_OUTPUT}" com.defold.extension.qb.ads.AdStateTest)
+endif()
+find_program(LUA_EXECUTABLE NAMES luajit lua)
+if(LUA_EXECUTABLE)
+    add_test(NAME ads_lua_contract COMMAND ${LUA_EXECUTABLE} tests/contract.lua)
+    set_tests_properties(ads_lua_contract PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/..")
+endif()

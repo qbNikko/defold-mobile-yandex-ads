@@ -1,0 +1,36 @@
+[project]
+title = qb-yandexads
+custom_resources = /assets/locale/translations.csv
+
+[bootstrap]
+main_collection = /main/demo/main.collectionc
+
+[library]
+include_dirs = qb-yandexads
+version = 0.1.0
+
+[display]
+width = 640
+height = 960
+
+[input]
+game_binding = /input/game.input_bindingc
+
+[android]
+r8_keep_rules = /builtins/manifests/android/dmengine.keep
+minimum_sdk_version = 21
+
+[yandexads]
+banner = demo-banner-yandex
+interstitial = demo-interstitial-yandex
+rewarded = demo-rewarded-yandex
+app_open = demo-appopenad-yandex
+native = demo-native-content-yandex
+
+[yandexads_ios]
+banner = demo-banner-yandex
+interstitial = demo-interstitial-yandex
+rewarded = demo-rewarded-yandex
+app_open = demo-appopenad-yandex
+native = demo-native-content-yandex
+

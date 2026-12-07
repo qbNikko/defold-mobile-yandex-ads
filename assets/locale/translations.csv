@@ -1,0 +1,13 @@
+key,ru,en
+demo_title,Яндекс Реклама — тестовые блоки,Yandex Ads — demo placements
+demo_initialize,Инициализация SDK,Initialize SDK
+demo_load,Загрузить,Load
+demo_show,Показать,Show
+demo_hide,Скрыть,Hide
+demo_destroy,Освободить,Destroy
+demo_wait,Нажмите инициализацию SDK,Press Initialize SDK
+demo_ready,SDK готов — выберите формат и загрузите,SDK ready — select format and load
+demo_unsupported,Просмотр рекламы доступен на Android,Ad playback is available on Android
+demo_received,Результат команды,Command result
+demo_event,Событие рекламы,Ad event
+demo_error,Ошибка,Error

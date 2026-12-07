@@ -1,0 +1,4 @@
+platform :ios, '15.0'
+
+pod 'YandexMobileAds', '8.7.1'
+pod 'MyTargetYandexMobileAdsAdapters', '5.46.0.1'
