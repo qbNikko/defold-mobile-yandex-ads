@@ -23,14 +23,14 @@ final class StickyBannerLayout implements ViewTreeObserver.OnGlobalLayoutListene
     private final Map<View, Integer> originalMargins = new IdentityHashMap<>();
     private String lastGeometry;
 
-    /** Открывает баннер в дочернем окне Activity без переподключения поверхности игры. */
-    StickyBannerLayout(FrameLayout content, View banner, boolean top) {
+    /** Открывает баннер в дочернем окне Activity с шириной widthPx, рассчитанной SDK в пикселях. */
+    StickyBannerLayout(FrameLayout content, View banner, int widthPx, boolean top) {
         this.content = content;
         this.banner = banner;
         this.top = top;
         windows = (WindowManager) content.getContext().getSystemService(android.content.Context.WINDOW_SERVICE);
         bannerParams = new WindowManager.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+            widthPx, ViewGroup.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_PANEL,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
                 | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL
@@ -124,6 +124,7 @@ final class StickyBannerLayout implements ViewTreeObserver.OnGlobalLayoutListene
             int[] position = new int[2];
             banner.getLocationOnScreen(position);
             String geometry = "banner=" + banner.getWidth() + "x" + banner.getHeight()
+                + " windowWidthPx=" + bannerParams.width + " availableWidthPx=" + (right - left)
                 + " at=" + position[0] + "," + position[1] + " visible=" + visibleOnScreen
                 + " rect=" + visible + " content=" + content.getWidth() + "x" + content.getHeight()
                 + " reserved=" + reserved + " safe=" + safe + " views=" + originalMargins.size();

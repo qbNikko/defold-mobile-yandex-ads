@@ -65,6 +65,7 @@ public final class AdsBridge implements Application.ActivityLifecycleCallbacks {
         NativePanel nativePanel;
         FullscreenEvents fullscreenEvents;
         BannerAdView banner;
+        int stickyWidthPx;
         StickyBannerLayout stickyLayout;
         View panel;
 
@@ -256,8 +257,14 @@ public final class AdsBridge implements Application.ActivityLifecycleCallbacks {
         BannerAdView banner = new BannerAdView(host);
         slot.banner = banner;
         int width = panelWidth(host, slot.options);
-        BannerAdSize size = slot.options.has("max_height")
-            ? BannerAdSize.inline(host, width, slot.options.getInt("max_height")) : BannerAdSize.sticky(host, width);
+        boolean sticky = !slot.options.has("max_height");
+        BannerAdSize size = sticky ? BannerAdSize.sticky(host, width)
+            : BannerAdSize.inline(host, width, slot.options.getInt("max_height"));
+        if (sticky) {
+            slot.stickyWidthPx = size.getWidthInPixels(host);
+            android.util.Log.i("QbYandexAds", "[QB ADS] sticky size requestedWidthDp=" + width
+                + " sdkWidthPx=" + slot.stickyWidthPx);
+        }
         banner.setAdSize(size);
         banner.setVisibility(View.GONE);
         slot.panel = banner;
@@ -299,7 +306,7 @@ public final class AdsBridge implements Application.ActivityLifecycleCallbacks {
                 if (slot.banner != null && !slot.options.has("max_height")) {
                     FrameLayout content = host.findViewById(android.R.id.content);
                     detach(slot.banner);
-                    slot.stickyLayout = new StickyBannerLayout(content, slot.banner,
+                    slot.stickyLayout = new StickyBannerLayout(content, slot.banner, slot.stickyWidthPx,
                         "top".equals(slot.options.optString("position", "bottom")));
                 } else {
                     attach(host, slot.panel, slot.options);
@@ -424,6 +431,7 @@ public final class AdsBridge implements Application.ActivityLifecycleCallbacks {
         slot.nativeAd = null;
         slot.nativePanel = null;
         slot.banner = null;
+        slot.stickyWidthPx = 0;
         slot.panel = null;
     }
 
