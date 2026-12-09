@@ -131,7 +131,7 @@ assert(ads.load("banner", "demo", { width = 320, max_height = 100, position = "t
 assert(queued[#queued].args.width == 320 and queued[#queued].args.max_height == 100)
 assert(ads.show("native", { width = 320, position = "bottom" }))
 assert(ads.hide("banner") and ads.hide("native"))
-fails("missing_ad_unit_id", ads.load("banner"))
+assert(ads.load("banner") and queued[#queued].args.ad_unit_id == "demo-banner-yandex")
 
 local all_formats = { "banner", "interstitial", "rewarded", "app_open", "native" }
 for _, format in ipairs(all_formats) do settings["yandexads." .. format] = "project-" .. format end
@@ -180,7 +180,7 @@ fails("invalid_argument", ads.configure({ ad_unit_ids = { banner = "demo" } }))
 settings["yandexads.banner"] = ""
 assert(ads.initialize())
 queued[#queued].callback({}, "", "true")
-fails("missing_ad_unit_id", ads.load("banner"))
+assert(ads.load("banner") and queued[#queued].args.ad_unit_id == "demo-banner-yandex")
 assert(ads.load("rewarded"))
 assert(queued[#queued].args.ad_unit_id == "project-rewarded")
 settings["yandexads.banner"] = string.rep("a", 513)
@@ -238,7 +238,7 @@ fails("invalid_argument", ads.load_native({ max_height = 100 }))
 settings["yandexads.banner"] = ""
 assert(ads.initialize())
 queued[#queued].callback({}, "", "true")
-fails("missing_ad_unit_id", ads.load_banner())
+assert(ads.load_banner() and queued[#queued].args.ad_unit_id == "demo-banner-yandex")
 
 for _, operation in ipairs({ "hide", "destroy" }) do
     local operation_formats = operation == "hide" and { "banner", "native" } or all_formats
@@ -449,6 +449,23 @@ for _, system in ipairs({ "Android", "iPhone OS", "iOS" }) do
     assert(ads.load_banner() and queued[#queued].args.ad_unit_id == "common-banner")
     assert(ads.load_rewarded() and queued[#queued].args.ad_unit_id == "initialize-rewarded")
     assert(ads.load("rewarded", "explicit-rewarded") and queued[#queued].args.ad_unit_id == "explicit-rewarded")
+    local expected_demo_ids = {
+        banner = "demo-banner-yandex",
+        interstitial = "demo-interstitial-yandex",
+        rewarded = "demo-rewarded-yandex",
+    }
+    for format in pairs(expected_demo_ids) do
+        settings[section .. "." .. format] = ""
+        settings["yandexads." .. format] = ""
+    end
+    settings[section .. ".native"] = ""
+    settings["yandexads.native"] = ""
+    assert(ads.initialize())
+    queued[#queued].callback({}, "", "true")
+    for format, demo_id in pairs(expected_demo_ids) do
+        assert(ads["load_" .. format]() and queued[#queued].args.ad_unit_id == demo_id)
+    end
+    fails("missing_ad_unit_id", ads.load_native())
     assert(next_timer_id == timer_count)
 end
 platform = "Android"

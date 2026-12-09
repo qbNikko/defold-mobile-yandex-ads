@@ -84,7 +84,7 @@ ads.initialize({
 ads.load("rewarded", "другой-ID", nil, callback)
 ```
 
-Приоритет выбора: явный ID в `load` → ID из `initialize` → секция текущей платформы → общая секция `[yandexads]`. Подробности повторной инициализации описаны в [справочнике](qb-yandexads-api.md#initialize).
+Приоритет выбора: явный ID в `load` → ID из `initialize` → секция текущей платформы → общая секция `[yandexads]` → встроенные демо-ID на Android и iOS для `banner`, `interstitial` и `rewarded`. Для боевых показов укажите свои ID. Подробности повторной инициализации описаны в [справочнике](qb-yandexads-api.md#initialize).
 
 ## Инициализация и согласие пользователя
 

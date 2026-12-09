@@ -52,6 +52,11 @@
 ---@class YandexAds
 local M = {}
 local formats = { banner = true, interstitial = true, rewarded = true, app_open = true, native = true }
+local demo_ad_unit_ids = {
+    banner = "demo-banner-yandex",
+    interstitial = "demo-interstitial-yandex",
+    rewarded = "demo-rewarded-yandex",
+}
 local sdk_options = { user_consent = "boolean", age_restricted = "boolean", location_tracking = "boolean", logs_enabled = "boolean" }
 local initialize_options = { test_mode = "boolean" }
 for name, option_type in pairs(sdk_options) do initialize_options[name] = option_type end
@@ -128,6 +133,8 @@ local function resolve_ad_unit_ids(options)
             if value ~= "" then
                 if not is_valid_ad_unit_id(value) then return failure("invalid_argument", "Некорректный ID блока в game.project: " .. format) end
                 ids[format] = value
+            elseif section then
+                ids[format] = demo_ad_unit_ids[format]
             end
         end
     end
